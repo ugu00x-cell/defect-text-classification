@@ -1,0 +1,21 @@
+id,description,expected,predicted,is_correct,raw_response
+DEF-001,外径φ50h7指示に対し、実測φ50.042で上限公差+0.012mm超過,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-002,加工面に深さ0.1mm程度の線状傷が3本発生、目視で確認可能,外観不良,外観不良,True,[MOCK] rule-based match -> 外観不良
+DEF-003,主軸回転試験で回転数2000rpm時に周期的な異音が発生した,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-004,深さ寸法10±0.02指示に対し、実測9.973で下限公差-0.007mm下回り,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-005,端面に黄褐色の変色があり、洗浄後も除去できなかった,外観不良,外観不良,True,[MOCK] rule-based match -> 外観不良
+DEF-006,カップリング締付トルクが指定40Nmに対し、実測32Nmで締結力不足,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-007,動作試験で目標トルク100Nmに対し、実測85Nmで規格下限未達,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-008,表面硬度HRC45±2指示に対し、実測HRC38で熱処理不十分の可能性,材料不良,材料不良,True,[MOCK] rule-based match -> 材料不良
+DEF-009,穴ピッチ100±0.05に対し、実測100.083で+0.033mmずれていた,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-010,ベアリング組付時に向きが逆になっており、再組立を実施,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-011,塗装面に直径2mm程度の気泡状膨れが5箇所確認された,外観不良,外観不良,True,[MOCK] rule-based match -> 外観不良
+DEF-012,平面度0.015mm指示に対し、実測0.028mmで規格外,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-013,組付後の通電検査で絶縁抵抗が規格100MΩ以上に対し75MΩ,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-014,受入素材の材質証明書記載がSUS304ではなくSUS303で相違,材料不良,材料不良,True,[MOCK] rule-based match -> 材料不良
+DEF-015,側面に深さ不明の打痕があり、素材欠けを伴っている,外観不良,外観不良,True,[MOCK] rule-based match -> 外観不良
+DEF-016,角度公差±0.5°指示に対し、実測+0.83°で規格外,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-017,配線コネクタが規定位置の隣のポートに誤接続されていた,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-018,油圧シリンダーのストロークが規定200mmに対し192mmで不足,機能不良,機能不良,True,[MOCK] rule-based match -> 機能不良
+DEF-019,内径φ30H7指示に対し、実測φ30.028で上限公差+0.003mm超過,寸法不良,寸法不良,True,[MOCK] rule-based match -> 寸法不良
+DEF-020,フランジ面に指紋状の汚れが付着し、洗浄工程で除去し切れず,外観不良,外観不良,True,[MOCK] rule-based match -> 外観不良

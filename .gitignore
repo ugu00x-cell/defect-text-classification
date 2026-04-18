@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 仮想環境
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# 教師データ（実データは公開しない）
+data/labeled_defects.csv
+data/production_defects.csv
+
+# LLM API キー
+.env
+.env.*
+!.env.example
+secrets.yaml
+
+# ログ
+*.log
+
+# テスト
+.pytest_cache/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
