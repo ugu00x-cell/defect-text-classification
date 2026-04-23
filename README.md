@@ -3,13 +3,13 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![LLM](https://img.shields.io/badge/LLM-Claude%2FGPT-purple.svg)](https://www.anthropic.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Skeleton-yellow.svg)]()
+[![Status](https://img.shields.io/badge/Status-Phase1--Implemented-brightgreen.svg)]()
 
 > **製造業15年の現場経験 × LLMによる不良報告書の自動分類フレームワーク**
 
 品質管理の現場で日々書かれる**不良内容（自由記述）**を、**故障モード別に自動分類する**フレームワークです。
 
-> ⚠️ 本リポジトリは**スケルトン段階**です。設計思想とフレームワーク構造を示し、実装は段階的に進めます。合成データ（10件）が付属しており、これを使って classify.py のインターフェースを確認できます。
+> ✅ **フェーズ1（プロンプトエンジニアリング）実装済み** — `classify_defect()` 単発分類関数が動作します。合成データ（20件・10件）と CLI 実行スクリプトも同梱。次フェーズでバッチ処理・バリデーション・カッパ係数評価を追加予定。
 
 ---
 
@@ -33,7 +33,7 @@ LLM（Claude / GPT）を使って自由記述から**故障モード（カテゴ
 ```
 入力: "ベアリング部から異音が発生し加工精度低下"
          ↓ LLM分類
-出力: { category: "異音", location: "ベアリング", severity: "中" }
+出力: { category: "機能不良", location: "ベアリング", severity: "中", confidence: 0.92 }
 ```
 
 ### このリポジトリの位置付け
@@ -45,34 +45,38 @@ LLM（Claude / GPT）を使って自由記述から**故障モード（カテゴ
 | 数値データ系 | [`manufacturing-ai-toolkit`](https://github.com/ugu00x-cell/manufacturing-ai-toolkit) | 振動・音響・加工条件 | ✅ 公開中 |
 | CWRU/NASA ベアリング | [`bearing-anomaly-detection`](https://github.com/ugu00x-cell/bearing-anomaly-detection) | 入門→実稼働の構成 | ✅ 公開中 |
 | 予知保全API | [`predictive-maintenance-api`](https://github.com/ugu00x-cell/predictive-maintenance-api) | FastAPI基盤 | ✅ 公開中 |
-| **自然言語データ系（本リポジトリ）** | `defect-text-classification` | 不良報告書のLLM分類 | 🗓 スケルトン |
+| **自然言語データ系（本リポジトリ）** | `defect-text-classification` | 不良報告書のLLM分類 | ✅ フェーズ1実装済み |
 
 ---
 
-## 技術構成（予定）
+## 技術構成
 
 ```
 defect-text-classification/
 ├── README.md                       # 本ファイル
 ├── LICENSE (MIT)
 ├── requirements.txt
+├── .env.example                    # APIキー雛形
 ├── .gitignore
 │
 ├── src/
 │   ├── __init__.py
-│   ├── classify.py                 # LLM分類ロジック（エントリポイント）
-│   ├── prompt_templates.py         # プロンプトテンプレート管理（予定）
-│   ├── validator.py                # 出力JSONの妥当性検証（予定）
-│   ├── label_schema.py             # 分類体系の定義（予定）
-│   └── metrics.py                  # 教師データとの一致率評価（予定）
+│   ├── classify.py                 # ✅ classify_defect(): 単発分類
+│   │                                #    load_taxonomy / build_system_prompt
+│   │                                #    parse_result_json
+│   │                                # 🗓 classify_batch / validate_* / kappa は次フェーズ
+│   └── run_classification.py       # ✅ CLI: CSV一括処理（mock / api）
 │
 ├── data/
-│   ├── sample_defects.csv          # 合成データ10件（付属）
-│   ├── labeled_defects.csv         # 教師データ（予定・非公開）
-│   └── label_taxonomy.yaml         # 分類体系定義（予定）
+│   ├── categories.yaml             # ✅ 4カテゴリ分類体系
+│   ├── sample_defects.csv          # ✅ 合成データ10件（category + location 2軸）
+│   └── sample_defects_20.csv       # ✅ 合成データ20件（4カテゴリ）
+│
+├── results/
+│   └── mock_result.csv             # モック実行のサンプル出力
 │
 └── tests/
-    └── test_classify.py            # pytest（予定）
+    └── test_classify.py            # ✅ 14テスト（正常系・異常系・モック注入）
 ```
 
 ### 設計思想（両リポジトリ共通）
@@ -90,37 +94,53 @@ defect-text-classification/
 
 ---
 
-## クイックスタート（合成データで動作確認）
+## クイックスタート
 
 ```bash
-# リポジトリをクローン
 git clone https://github.com/ugu00x-cell/defect-text-classification.git
 cd defect-text-classification
 
 # 依存インストール
 pip install -r requirements.txt
-pip install anthropic  # Claude APIを使う場合のみ
+
+# APIキーを設定（.env またはシェル環境変数）
+cp .env.example .env
+# .env を開いて ANTHROPIC_API_KEY=sk-ant-... を記入
 ```
 
-### モード1: モック実行（APIキー不要・動作確認用）
+### 使い方1: Python API（`classify_defect` 単発呼び出し）
 
-ルールベースの簡易分類器で動作確認します。合成データには合わせてあるので100%近い正解率になります。
+```python
+from src.classify import DefectRecord, classify_defect
+
+record = DefectRecord(
+    id="DEF-101",
+    description="主軸ベアリング部から周期的な異音が発生し加工面精度が低下した",
+)
+
+result = classify_defect(record)
+print(result.category)    # "機能不良"
+print(result.location)    # "主軸ベアリング"
+print(result.severity)    # "中"
+print(result.confidence)  # 0.92
+print(result.reasoning)   # "異音と加工面精度低下は機能起因の典型症状"
+```
+
+### 使い方2: CLIでCSV一括処理
+
+#### モード1: モック実行（APIキー不要・動作確認用）
 
 ```bash
 python -m src.run_classification --input data/sample_defects_20.csv --mode mock
 ```
 
-### モード2: Claude API 実行（本番）
+#### モード2: Claude API 実行（本番）
 
 ```bash
-# 環境変数にAPIキーを設定
-export ANTHROPIC_API_KEY="sk-ant-..."
-
-# 実行
 python -m src.run_classification --input data/sample_defects_20.csv --mode api
 ```
 
-### モード3: 結果をCSV出力
+#### モード3: 結果をCSV出力
 
 ```bash
 python -m src.run_classification \
@@ -128,6 +148,14 @@ python -m src.run_classification \
     --mode api \
     --output results/classification_result.csv
 ```
+
+### 使い方3: テスト
+
+```bash
+pytest tests/ -v
+```
+
+現在 **14テストPASS**。API呼び出しは `MagicMock` で置き換えられているため、APIキーなしで全テストが走ります。
 
 ---
 
@@ -165,6 +193,8 @@ python -m src.run_classification \
 
 詳細定義は [`data/categories.yaml`](data/categories.yaml) 参照。
 
+設計方針: 「原因種別」ではなく「**現象種別**」で切る（LLM分類しやすいため）。
+
 ---
 
 ## 合成データ
@@ -188,35 +218,39 @@ python -m src.run_classification \
 
 ### 拡張用 (`data/sample_defects.csv`)
 
-より詳細な分類（category + location）の実験用10件データ。現在は予備。
+より詳細な分類（category + location）の実験用10件データ。次フェーズでの location 分類に使用予定。
 
 ---
 
-## 今後の予定
+## 実装ロードマップ
 
-### フェーズ1: プロンプトエンジニアリング（1ヶ月以内）
-- [ ] 分類体系 (label_taxonomy.yaml) の作成
-- [ ] プロンプトテンプレートの設計（few-shot あり / なし 比較）
-- [ ] Claude API と OpenAI API の両対応
-- [ ] 出力 JSON のバリデーター実装
+### ✅ フェーズ1: プロンプトエンジニアリング（完了）
+- [x] 分類体系 (`categories.yaml`) の作成
+- [x] プロンプトテンプレートの設計（few-shot あり/なし 切替可能）
+- [x] Claude API 呼び出し実装（`classify_defect`）
+- [x] 出力 JSON バリデーター（`parse_result_json`）
+- [x] pytest 14テスト整備
+- [ ] OpenAI API 両対応（次フェーズに繰越）
 
-### フェーズ2: 評価基盤（2ヶ月以内）
-- [ ] 合成データ100件でのベンチマーク
+### 🗓 フェーズ2: 評価基盤（着手予定）
+- [ ] `classify_batch` 実装（10件/バッチ）
+- [ ] `validate_classification` 実装（pydantic）
 - [ ] 人間ラベラー間の一致率（カッパ係数）測定
-- [ ] LLM-人間の一致率評価
+- [ ] `calc_agreement_rate` 実装
+- [ ] 合成データ100件でのベンチマーク
 
-### フェーズ3: 実用化（3ヶ月以内）
+### 🗓 フェーズ3: 実用化
 - [ ] 類似事例検索（ベクトル検索 + BM25 ハイブリッド）
 - [ ] Streamlit UI で現場デモ
 - [ ] kintone 連携（報告書取り込み → 自動分類）
 
 ---
 
-## 動作環境（予定）
+## 動作環境
 
 - **Python**: 3.10 以上
-- **LLM API**: Claude (Anthropic) または GPT (OpenAI)
-- **依存ライブラリ**: anthropic / openai / pandas / pydantic / pyyaml
+- **LLM API**: Claude (Anthropic) 既定モデル `claude-sonnet-4-20250514`
+- **依存ライブラリ**: anthropic / pyyaml / pandas / python-dotenv / pytest
 
 ---
 

@@ -1,12 +1,13 @@
-# スケルトン段階では必要最小限
-# フェーズ1 以降で以下を追加予定:
-#   anthropic>=0.40.0     # Claude API
-#   openai>=1.50.0        # OpenAI API
-#   pydantic>=2.0.0       # 出力バリデーション
-#   pyyaml>=6.0.0         # label_taxonomy 読み込み
-#   scikit-learn>=1.4.0   # カッパ係数など評価指標
+# フェーズ1（プロンプトエンジニアリング）
+anthropic>=0.40.0       # Claude API
+pyyaml>=6.0.0           # categories.yaml 読み込み
+pandas>=2.0.0           # CSV ハンドリング
 
-pandas>=2.0.0
+# 将来のフェーズで追加予定:
+#   openai>=1.50.0        # OpenAI API（フェーズ1.5）
+#   pydantic>=2.0.0       # 出力バリデーション（フェーズ2）
+#   scikit-learn>=1.4.0   # カッパ係数など評価指標（フェーズ2）
 
-# テスト用
+# 開発ツール
 pytest>=8.0.0
+python-dotenv>=1.0.0    # .env 読み込み（ローカル開発用）
