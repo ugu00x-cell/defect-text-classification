@@ -1,12 +1,16 @@
-# フェーズ1（プロンプトエンジニアリング）
+# Phase1（プロンプトエンジニアリング）
 anthropic>=0.40.0       # Claude API
 pyyaml>=6.0.0           # categories.yaml 読み込み
 pandas>=2.0.0           # CSV ハンドリング
 
+# Phase2（細分化分類 + ローカルLLM対応）
+requests>=2.31.0        # Ollama HTTP呼び出し
+tqdm>=4.66.0            # ローカルLLM分類のプログレス表示
+scikit-learn>=1.4.0     # カッパ係数など評価指標
+
 # 将来のフェーズで追加予定:
 #   openai>=1.50.0        # OpenAI API（フェーズ1.5）
-#   pydantic>=2.0.0       # 出力バリデーション（フェーズ2）
-#   scikit-learn>=1.4.0   # カッパ係数など評価指標（フェーズ2）
+#   pydantic>=2.0.0       # 出力バリデーション（フェーズ3）
 
 # 開発ツール
 pytest>=8.0.0

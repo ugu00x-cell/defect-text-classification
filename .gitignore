@@ -16,6 +16,11 @@ env/
 data/labeled_defects.csv
 data/production_defects.csv
 
+# Phase2: 分類実行結果（再生成可能なため未追跡）
+data/defects_classified.csv
+data/defects_classified_local.csv
+data/benchmark_results.csv
+
 # LLM API キー
 .env
 .env.*

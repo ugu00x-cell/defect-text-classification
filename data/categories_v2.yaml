@@ -1,0 +1,80 @@
+# Phase2 細分化分類体系（8カテゴリ）
+#
+# 設計方針:
+#   Phase1 の現象軸（4カテゴリ）を、原因まで踏み込んだ細分化に展開。
+#   ローカルLLM（gemma3:4b）でも分類できる粒度を意識して
+#   8カテゴリに留めた。
+
+categories:
+  - key: bearing_noise
+    name: ベアリング起因の異音
+    definition: ベアリング摩耗・損傷による異音や振動
+    examples:
+      - 異音がする
+      - ガタガタ音
+      - キーキー鳴る
+      - 回転時に音が変
+      - 振動が大きい
+
+  - key: thermal_displacement
+    name: 熱変位による寸法ずれ
+    definition: 機械の熱変位起因で寸法が時間と共に変動する現象
+    examples:
+      - 朝一は寸法OKだが昼から外れる
+      - 連続運転で寸法ドリフト
+      - 暖気運転後は規格内
+
+  - key: assembly_scratch
+    name: 組立時の打痕・傷
+    definition: 組立・搬送工程で発生した打痕や擦り傷
+    examples:
+      - 打痕あり
+      - 傷が入っている
+      - 組立時に擦り傷
+      - 搬送時にぶつけた跡
+
+  - key: alignment_error
+    name: 芯出し・取付不良
+    definition: 芯出し・センタリング・取付精度に起因する不具合
+    examples:
+      - 取り付け時にがたつく
+      - 芯が出ない
+      - ボルトが締まらない
+      - センタリング不可
+
+  - key: dimension_oversize
+    name: 加工寸法オーバー
+    definition: 加工寸法が公差の上限を超えている
+    examples:
+      - オーバーサイズ
+      - 寸法が大きい
+      - 上限公差外れ
+      - 径が大きすぎる
+
+  - key: dimension_undersize
+    name: 加工寸法アンダー
+    definition: 加工寸法が公差の下限を下回っている
+    examples:
+      - アンダー
+      - 寸法が小さい
+      - 下限公差外れ
+      - 径が小さすぎる
+
+  - key: surface_rust
+    name: 錆・表面処理不良
+    definition: 錆・塗装剥がれ・メッキ不良など表面処理の不具合
+    examples:
+      - 錆が出ている
+      - 塗装剥げ
+      - メッキ剥がれ
+      - 表面が変色
+
+  - key: motion_alarm
+    name: 動作異常・アラーム
+    definition: 動作中のアラーム・原点復帰不可など制御系の異常
+    examples:
+      - 動きが重い
+      - 原点復帰しない
+      - アラームが出る
+      - 途中で止まる
+      - サーボエラー
