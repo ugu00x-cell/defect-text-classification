@@ -1,5 +1,6 @@
 # Defect Text Classification
 
+[![Tests](https://github.com/ugu00x-cell/defect-text-classification/actions/workflows/python-tests.yml/badge.svg)](https://github.com/ugu00x-cell/defect-text-classification/actions/workflows/python-tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![LLM](https://img.shields.io/badge/LLM-Claude%2FGPT-purple.svg)](https://www.anthropic.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
